@@ -5,7 +5,7 @@ const SITE = {
   // WhatsApp number in international format: digits only, no "+", no spaces.
   whatsapp: "923194869688",   // +92 319 4869688
   // Full LinkedIn profile address, e.g. "https://www.linkedin.com/in/your-name/"
-  linkedin: "",               // TODO: Zain will send this
+  linkedin: "https://www.linkedin.com/in/mehar-muhammad-zain/",
   // Optional. Leave empty and the "Send an email" button stays hidden.
   email: "",
 };
@@ -76,6 +76,14 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
 if (reduceMotion || !("IntersectionObserver" in window)) {
   revealItems.forEach(function (el) { el.classList.add("in"); });
 } else {
+  function showVisible() {
+    var limit = window.innerHeight + 60;
+    revealItems.forEach(function (el) {
+      if (!el.classList.contains("in") && el.getBoundingClientRect().top <= limit) {
+        el.classList.add("in");
+      }
+    });
+  }
   const observer = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
       if (entry.isIntersecting) {
@@ -83,8 +91,14 @@ if (reduceMotion || !("IntersectionObserver" in window)) {
         observer.unobserve(entry.target); // only animate once
       }
     });
-  }, { rootMargin: "0px 0px -10% 0px" });
+  }, { threshold: 0.01, rootMargin: "0px 0px 40px 0px" });
   revealItems.forEach(function (el) { observer.observe(el); });
+  window.addEventListener("scroll", showVisible, { passive: true });
+  window.addEventListener("hashchange", function () { setTimeout(showVisible, 50); });
+  window.addEventListener("beforeprint", function () {
+    revealItems.forEach(function (el) { el.classList.add("in"); });
+  });
+  showVisible();
 }
 
 // ---------- Footer year ----------
