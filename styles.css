@@ -441,8 +441,9 @@ footer .brand { color: var(--cream); }
   .tl-item h3 { font-size: 20px; }
   .lessons { padding: 24px 22px; }
   .svc { padding: 34px 4px; }
-  .svc-num { font-size: 64px; top: 18px; transform: none; color: #f1e6c9; }
-  .svc-body { padding-right: 84px; }
+  .svc-num { font-size: 48px; top: 28px; transform: none; color: #f1e6c9; }
+  .svc-body { padding-right: 0; }
+  .svc-tag, .svc h3 { padding-right: 80px; }
   .badge { font-size: 12.5px; padding: 7px 13px; }
   .svc:nth-child(even) .svc-body { margin-left: 0; }
   .svc:nth-child(even) .svc-num { left: auto; right: 4px; }
