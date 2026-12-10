@@ -62,9 +62,70 @@ mainNav.addEventListener("click", function (event) {
   if (event.target.closest("a")) setMenu(false);
 });
 
-// Close the menu with the Escape key
+// ---------- Header dropdowns ("Company setup", "Marketplaces") ----------
+// On desktop they also open on hover (handled in styles.css); a click or tap toggles them.
+const dropdowns = document.querySelectorAll(".dd");
+
+function closeDropdowns(except) {
+  dropdowns.forEach(function (dd) {
+    if (dd === except) return;
+    dd.classList.remove("open");
+    dd.querySelector(".dd-btn").setAttribute("aria-expanded", "false");
+  });
+}
+
+dropdowns.forEach(function (dd) {
+  const button = dd.querySelector(".dd-btn");
+  button.addEventListener("click", function () {
+    const open = !dd.classList.contains("open");
+    closeDropdowns(dd);
+    dd.classList.toggle("open", open);
+    button.setAttribute("aria-expanded", String(open));
+  });
+  // Choosing an item closes the panel
+  dd.querySelector(".dd-panel").addEventListener("click", function (event) {
+    if (event.target.closest("a")) closeDropdowns();
+  });
+});
+
+// Clicking anywhere outside a dropdown closes it
+document.addEventListener("click", function (event) {
+  if (!event.target.closest(".dd")) closeDropdowns();
+});
+
+// Close the menu and any dropdown with the Escape key
 document.addEventListener("keydown", function (event) {
-  if (event.key === "Escape") setMenu(false);
+  if (event.key === "Escape") {
+    setMenu(false);
+    closeDropdowns();
+  }
+});
+
+// ---------- Case study tabs ----------
+// Each tab button shows its own panel; arrow keys move between tabs.
+document.querySelectorAll('[role="tablist"]').forEach(function (list) {
+  const tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+
+  function select(tab) {
+    tabs.forEach(function (t) {
+      const on = t === tab;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+    });
+  }
+
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener("click", function () { select(tab); });
+    tab.addEventListener("keydown", function (event) {
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      event.preventDefault();
+      const step = event.key === "ArrowRight" ? 1 : -1;
+      const next = tabs[(i + step + tabs.length) % tabs.length];
+      select(next);
+      next.focus();
+    });
+  });
 });
 
 // ---------- Scroll reveal ----------
