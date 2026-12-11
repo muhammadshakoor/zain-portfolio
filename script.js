@@ -128,6 +128,28 @@ document.querySelectorAll('[role="tablist"]').forEach(function (list) {
   });
 });
 
+// ---------- Companies row: endless scroll ----------
+// Copies the list once so it can loop without a gap. Visitors who turn on
+// "reduce motion" (and browsers without JS) see the cards wrapped instead.
+const marquee = document.querySelector(".marquee");
+if (marquee && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const track = marquee.querySelector(".marquee-track");
+  const list = track.querySelector(".co-list");
+  const originals = Array.prototype.slice.call(list.children);
+  marquee.classList.add("is-moving");
+  // On very wide screens, repeat the cards until one copy is wider than the screen
+  while (list.scrollWidth < window.innerWidth && originals.length) {
+    originals.forEach(function (item) {
+      const copy = item.cloneNode(true);
+      copy.setAttribute("aria-hidden", "true");
+      list.appendChild(copy);
+    });
+  }
+  const second = list.cloneNode(true);
+  second.setAttribute("aria-hidden", "true");
+  track.appendChild(second);
+}
+
 // ---------- Scroll reveal ----------
 // Elements with class "rv" fade up once when they scroll into view.
 // Skipped for visitors who turned on "reduce motion" in their settings.
